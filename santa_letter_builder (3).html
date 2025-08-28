@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Letter Template Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: calc(100vh - 80px);
+            gap: 20px;
+            padding: 20px;
+        }
+        .left-panel {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        .right-panel {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        .form-group select,
+        .form-group textarea,
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #e67e22;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+        .letter-preview {
+            background: #fafafa;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            line-height: 1.6;
+            font-family: 'Times New Roman', serif;
+            font-size: 14px;
+        }
+        .letter-preview p {
+            margin-bottom: 15px;
+        }
+        .copy-button {
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+        .copy-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+        }
+        .copy-button:active {
+            transform: translateY(0);
+        }
+        .template-selector {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: none;
+        }
+        .dynamic-content {
+            background-color: #fdf2e9;
+            color: #d35400;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px dashed #e67e22;
+            font-weight: 600;
+            display: inline-block;
+            margin: 1px 0;
+        }
+        .user-input {
+            background-color: #e8f5e8;
+            color: #2d7d2d;
+            padding: 3px 6px;
+            border-radius: 4px;
+            border: 1px solid #4caf50;
+            font-style: italic;
+            display: inline-block;
+            margin: 1px 0;
+        }
+        .conditional-text {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px dotted #2196f3;
+            font-weight: 500;
+            display: inline-block;
+            margin: 1px 0;
+        }
+        .placeholder-text {
+            background-color: #f5f5f5;
+            color: #666;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px dashed #999;
+            font-style: italic;
+            display: inline-block;
+            margin: 1px 0;
+        }
+        .form-group.hidden {
+            display: none;
+        }
+        h3 {
+            color: #d35400;
+            margin-bottom: 20px;
+        }
+        .management-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Letter Template Builder</h1>
+        <p>Create and customize template letters with dynamic content</p>
+    </div>
+    <div class="container">
+        <div class="left-panel">
+            <div class="template-selector">
+                <h3>Template Selection</h3>
+                <div class="form-group">
+                    <label for="templateSelect">Select Template:</label>
+                    <select id="templateSelect">
+                        <option value="wish-list">Christmas Wish List Request</option>
+                        <option value="cookies-milk">Milk & Cookies Preparation Instructions</option>
+                        <option value="reindeer-flight">Reindeer Flight Plan Approval</option>
+                    </select>
+                </div>
+            </div>
+            <h3>Customize Letter</h3>
+            <div id="customization-form">
+                <!-- Dynamic form will be populated here -->
+            </div>
+            <div class="management-section">
+                <h3>Template Management</h3>
+                <button class="btn-secondary" onclick="exportTemplate()">Export Templates</button>
+                <button class="btn-secondary" onclick="showImportDialog()">Import New Templates</button>
+                <p style="font-size: 12px; color: #666; margin-top: 8px;">
+                    Export current templates for backup or sharing with administrators.
+                </p>
+            </div>
+        </div>
+        <div class="right-panel">
+            <h3>Letter Preview</h3>
+            <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 6px; font-size: 12px;">
+                <strong>Content Types:</strong>
+                <span class="dynamic-content" style="margin: 0 8px;">Your Selections</span>
+                <span class="user-input" style="margin: 0 8px;">Your Text Input</span>
+                <span class="conditional-text" style="margin: 0 8px;">Conditional Content</span>
+                <span class="placeholder-text" style="margin: 0 8px;">Available Options</span>
+            </div>
+            <div class="letter-preview" id="letterPreview">
+                <!-- Letter preview will be populated here -->
+            </div>
+            <button class="copy-button" onclick="copyLetter()">Copy Letter to Clipboard</button>
+            <div class="success-message" id="successMessage">Letter copied to clipboard!</div>
+        </div>
+    </div>
+    <script>
+        // Template definitions
+        const templates = {
+            'wish-list': {
+                title: 'Christmas Wish List Request',
+                purpose: 'A personalized letter to Santa requesting Christmas gifts with behavior assessment',
+                sendTo: 'Santa Claus, North Pole Workshop',
+                sendVia: 'Magical Christmas Mail or Chimney Delivery System',
+                fields: [
+                    {
+                        id: 'behaviorStatus',
+                        type: 'select',
+                        label: 'Have you been good this year?',
+                        options: ['very good', 'mostly good', 'trying my best'],
+                        required: true,
+                        previewText: '[Select: very good/mostly good/trying my best]'
+                    },
+                    {
+                        id: 'goodDeedCount',
+                        type: 'number',
+                        label: 'Number of good deeds performed:',
+                        placeholder: 'e.g., 10, 25, 50...',
+                        previewText: '[Enter number of good deeds]',
+                        showWhen: 'behaviorStatus=very good'
+                    },
+                    {
+                        id: 'includeApology',
+                        type: 'checkbox',
+                        label: 'Include apology for any naughty moments',
+                        text: 'I promise to do better and',
+                        previewText: '[✓ Optional: apology text]'
+                    },
+                    {
+                        id: 'wishListDetails',
+                        type: 'textarea',
+                        label: 'Describe your Christmas wishes in detail:',
+                        placeholder: 'I would really love to receive... because...',
+                        previewText: '[Enter your detailed Christmas wishes here]'
+                    }
+                ],
+                template: `Dear Santa,
+
+Ho ho ho! I hope you and Mrs. Claus are doing well at the North Pole, and that the elves are staying busy in the workshop preparing for Christmas.
+
+I wanted to write to let you know that this year I have been {{behaviorStatus}}.{{conditionalDeeds}} {{includeApology}} I have been working very hard to stay on the nice list!
+
+Here's what I'm hoping for this Christmas: {{wishListDetails}}
+
+I promise to leave out your favorite milk and cookies on Christmas Eve, and I'll make sure to leave some carrots for the reindeer too! They work so hard helping you deliver presents to children all around the world.
+
+Thank you for all the joy and magic you bring to Christmas. I can't wait to see what you bring this year!
+
+With Christmas wishes and lots of love,
+%CHILD_NAME%
+%CHILD_AGE% years old
+%CHILD_ADDRESS%
+
+P.S. I'll try to stay awake to catch a glimpse of you and the reindeer, but I know you're very good at being sneaky!`
+            },
+            'cookies-milk': {
+                title: 'Milk & Cookies Preparation Instructions',
+                purpose: 'Detailed instructions for preparing the perfect Santa snack with specifications',
+                sendTo: 'Santa Claus, Chief Cookie Inspector, North Pole',
+                sendVia: 'Express Elf Mail or Christmas Eve Special Delivery',
+                fields: [
+                    {
+                        id: 'cookieCount',
+                        type: 'number',
+                        label: 'Number of cookies to prepare:',
+                        placeholder: 'e.g., 3, 5, 12...',
+                        previewText: '[Enter number of cookies]',
+                        required: true
+                    },
+                    {
+                        id: 'cookieComments',
+                        type: 'textarea',
+                        label: 'Special instructions about the cookies:',
+                        placeholder: 'Insert special details about cookie preparation...',
+                        previewText: '[Insert special instructions about cookie preparation]'
+                    }
+                ],
+                template: `Dear Santa,
+
+Greetings from our cozy home! We're getting everything ready for your special visit on Christmas Eve, and we want to make sure we have your snack prepared exactly how you like it.
+
+We will be preparing {{cookieCount}} delicious cookies for your arrival. {{cookieComments}}
+
+We'll also make sure to prepare some crunchy carrots for Rudolph and the rest of your hardworking reindeer team. We know they deserve a treat too after flying all around the world!
+
+The cookies will be placed on our best holiday plate right by the Christmas tree, along with a cozy spot for you to rest if you need a quick break. We promise the chimney is clean and ready for your arrival!
+
+We're so excited for Christmas morning and can't wait to see what you've brought. Thank you for all the magic and joy you bring to our family every year.
+
+Sweet dreams and safe travels,
+The %FAMILY_NAME% Family
+%HOME_ADDRESS%
+
+P.S. We'll try to be asleep by the time you arrive, but if we're still awake, we promise to stay in our rooms!`
+            },
+            'reindeer-flight': {
+                title: 'Reindeer Flight Plan Approval',
+                purpose: 'Official flight coordination request for Christmas Eve reindeer landing logistics',
+                sendTo: 'Santa Claus, Head of Reindeer Operations & Mrs. Claus, Flight Coordinator',
+                sendVia: 'North Pole Air Traffic Control or Emergency Elf Communication Network',
+                fields: [
+                    {
+                        id: 'landingNumber',
+                        type: 'number',
+                        label: 'Landing attempt number (for L# reference):',
+                        placeholder: 'e.g., 1, 2, 3...',
+                        previewText: '[Enter landing #]',
+                        required: true
+                    },
+                    {
+                        id: 'flightComments',
+                        type: 'textarea',
+                        label: 'Flight coordinator comments regarding the landing plan:',
+                        placeholder: 'Insert flight coordinator comments regarding landing arrangements...',
+                        previewText: '[Insert flight coordinator comments regarding landing plan]'
+                    },
+                    {
+                        id: 'specialTreats',
+                        type: 'text',
+                        label: 'Describe special treats prepared for reindeer:',
+                        placeholder: 'e.g., premium carrots, sugar cubes, oat treats, etc.',
+                        previewText: '[Describe special treats for reindeer here]'
+                    }
+                ],
+                template: `OFFICIAL FLIGHT COORDINATION REQUEST
+TO: North Pole Air Traffic Control & Reindeer Flight Operations
+FROM: %FAMILY_NAME% Residence
+DATE: Pre-Christmas Eve Planning
+SUBJECT: Landing Authorization Request for Christmas Eve Delivery
+
+Dear Santa and Reindeer Flight Team,
+
+We are writing to provide you with important landing and logistics information for your scheduled Christmas Eve visit to our home. The landing request has been submitted, and you can find the details in the L{{landingNumber}} version of the Flight Coordinator PDF, available from the North Pole Portal link.
+
+{{flightComments}}
+
+Flight coordination must be requested by the head of household and should include an explanation for any special arrangements, along with written confirmation from all family members, including those who will be participating in the Christmas Eve preparations.
+
+We recommend that you review our submission with instructions for optimal landing conditions. The completed coordination form should be processed by the North Pole operations team. Failure to include the completed form may result in delayed gift delivery.
+
+The special treats we've prepared for the reindeer {{specialTreats}}, are ready and waiting by the landing zone.
+
+We will ensure all exterior lights are turned on to help guide your approach, and we'll make sure the area around our house is clear of any vehicles or other obstacles.
+
+Thank you for your attention to this important coordination matter.
+
+Kind regards,
+%FAMILY_NAME%
+%FAMILY_ROLE%`
+            }
+        };
+
+        let currentTemplate = 'wish-list';
+        let formData = {};
+
+        // Initialize the application
+        function init() {
+            loadTemplate();
+            generateForm();
+            updatePreview();
+        }
+
+        // Load template selector
+        function loadTemplate() {
+            const select = document.getElementById('templateSelect');
+            select.addEventListener('change', function() {
+                currentTemplate = this.value;
+                generateForm();
+                updatePreview();
+            });
+        }
+
+        // Generate dynamic form based on template
+        function generateForm() {
+            const template = templates[currentTemplate];
+            const form = document.getElementById('customization-form');
+            form.innerHTML = '';
+
+            template.fields.forEach(field => {
+                const formGroup = document.createElement('div');
+                formGroup.className = 'form-group';
+                formGroup.id = `group-${field.id}`;
+
+                const label = document.createElement('label');
+                label.textContent = field.label;
+                label.setAttribute('for', field.id);
+                formGroup.appendChild(label);
+
+                let input;
+                switch (field.type) {
+                    case 'select':
+                        input = document.createElement('select');
+                        input.id = field.id;
+                        const defaultOption = document.createElement('option');
+                        defaultOption.value = '';
+                        defaultOption.textContent = 'Select...';
+                        input.appendChild(defaultOption);
+
+                        field.options.forEach(option => {
+                            const optionElement = document.createElement('option');
+                            optionElement.value = option;
+                            optionElement.textContent = option;
+                            input.appendChild(optionElement);
+                        });
+                        break;
+
+                    case 'textarea':
+                        input = document.createElement('textarea');
+                        input.id = field.id;
+                        input.placeholder = field.placeholder || '';
+                        break;
+
+                    case 'text':
+                        input = document.createElement('input');
+                        input.type = 'text';
+                        input.id = field.id;
+                        input.placeholder = field.placeholder || '';
+                        break;
+
+                    case 'number':
+                        input = document.createElement('input');
+                        input.type = 'number';
+                        input.id = field.id;
+                        input.placeholder = field.placeholder || '';
+                        input.min = '1';
+                        break;
+
+                    case 'checkbox':
+                        const checkboxGroup = document.createElement('div');
+                        checkboxGroup.className = 'checkbox-group';
+                        input = document.createElement('input');
+                        input.type = 'checkbox';
+                        input.id = field.id;
+                        const checkboxLabel = document.createElement('label');
+                        checkboxLabel.textContent = ` ${field.text}`;
+                        checkboxLabel.setAttribute('for', field.id);
+                        checkboxGroup.appendChild(input);
+                        checkboxGroup.appendChild(checkboxLabel);
+                        formGroup.appendChild(checkboxGroup);
+                        break;
+                }
+
+                if (field.type !== 'checkbox') {
+                    formGroup.appendChild(input);
+                }
+
+                input.addEventListener('change', () => {
+                    updateFormData();
+                    updateConditionalFields();
+                });
+                input.addEventListener('input', () => {
+                    updateFormData();
+                    updateConditionalFields();
+                });
+
+                form.appendChild(formGroup);
+            });
+
+            updateConditionalFields();
+            updateFormData();
+        }
+
+        // Update conditional field visibility
+        function updateConditionalFields() {
+            const template = templates[currentTemplate];
+
+            template.fields.forEach(field => {
+                if (field.showWhen) {
+                    const [conditionField, conditionValue] = field.showWhen.split('=');
+                    const formGroup = document.getElementById(`group-${field.id}`);
+
+                    if (formData[conditionField] === conditionValue) {
+                        formGroup.classList.remove('hidden');
+                    } else {
+                        formGroup.classList.add('hidden');
+                        // Clear the field value when hidden
+                        const input = document.getElementById(field.id);
+                        if (input) {
+                            input.value = '';
+                            formData[field.id] = '';
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update form data and preview
+        function updateFormData() {
+            const template = templates[currentTemplate];
+            formData = {};
+
+            template.fields.forEach(field => {
+                const element = document.getElementById(field.id);
+                if (field.type === 'checkbox') {
+                    formData[field.id] = element.checked ? field.text : '';
+                } else {
+                    formData[field.id] = element.value || '';
+                }
+            });
+
+            updatePreview();
+        }
+
+        // Update letter preview
+        function updatePreview() {
+            const template = templates[currentTemplate];
+            let letterContent = template.template;
+
+            // Replace form data with highlighted versions or placeholders
+            template.fields.forEach(field => {
+                const key = field.id;
+                const value = formData[key] || '';
+                let displayValue = '';
+
+                if (value) {
+                    // Determine the type of content and apply appropriate styling
+                    switch (field.type) {
+                        case 'select':
+                            displayValue = `<span class="dynamic-content">${value}</span>`;
+                            break;
+                        case 'textarea':
+                        case 'text':
+                        case 'number':
+                            displayValue = `<span class="user-input">${value}</span>`;
+                            break;
+                        case 'checkbox':
+                            displayValue = `<span class="conditional-text">${value}</span>`;
+                            break;
+                    }
+                } else {
+                    // Show placeholder text when field is empty
+                    if (field.previewText) {
+                        // Check if field should be visible based on conditions
+                        let shouldShow = true;
+                        if (field.showWhen) {
+                            const [conditionField, conditionValue] = field.showWhen.split('=');
+                            shouldShow = formData[conditionField] === conditionValue;
+                        }
+                        if (shouldShow) {
+                            displayValue = `<span class="placeholder-text">${field.previewText}</span>`;
+                        }
+                    }
+                }
+                letterContent = letterContent.replace(new RegExp(`{{${key}}}`, 'g'), displayValue);
+            });
+
+            // Handle template-specific conditional content
+            if (currentTemplate === 'wish-list') {
+                // Handle conditional content for good deeds
+                let conditionalDeeds = '';
+                if (formData.behaviorStatus === 'very good') {
+                    const deedCount = formData.goodDeedCount || '[Enter number of good deeds]';
+                    const deedDisplay = formData.goodDeedCount ?
+                        `<span class="user-input">${deedCount}</span>` :
+                        `<span class="placeholder-text">${deedCount}</span>`;
+                    conditionalDeeds = `<span class="conditional-text"> In fact, I've done ${deedDisplay} good deeds this year!</span>`;
+                } else if (!formData.behaviorStatus) {
+                    conditionalDeeds = `<span class="placeholder-text"> [Conditional: good deeds count will appear if "very good" is selected]</span>`;
+                }
+                letterContent = letterContent.replace('{{conditionalDeeds}}', conditionalDeeds);
+            }
+
+            // Clean up any remaining empty placeholders
+            letterContent = letterContent.replace(/\{\{[^}]+\}\}/g, '');
+
+            // Convert to paragraphs
+            const paragraphs = letterContent.split('\n\n').filter(p => p.trim());
+            const formattedContent = paragraphs.map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+
+            document.getElementById('letterPreview').innerHTML = formattedContent;
+        }
+
+        // Copy letter to clipboard
+        function copyLetter() {
+            const preview = document.getElementById('letterPreview');
+            const text = preview.innerText || preview.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const successMessage = document.getElementById('successMessage');
+                successMessage.style.display = 'block';
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 3000);
+            });
+        }
+
+        // Export template (for administrators)
+        function exportTemplate() {
+            const dataStr = JSON.stringify(templates, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'letter-templates.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Import template functions
+        function showImportDialog() {
+            document.getElementById('importDialog').style.display = 'block';
+            document.getElementById('importPassword').value = '';
+            document.getElementById('templateFile').value = '';
+            document.getElementById('importStatus').style.display = 'none';
+        }
+
+        function hideImportDialog() {
+            document.getElementById('importDialog').style.display = 'none';
+        }
+
+        function importTemplates() {
+            const password = document.getElementById('importPassword').value;
+            const fileInput = document.getElementById('templateFile');
+            const statusDiv = document.getElementById('importStatus');
+
+            // Check password
+            if (password !== 'edit') {
+                showImportStatus('Incorrect password. Access denied.', 'error');
+                return;
+            }
+
+            // Check if file is selected
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showImportStatus('Please select a template file.', 'error');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                try {
+                    const newTemplates = JSON.parse(e.target.result);
+                    
+                    // Validate that it's a proper templates object
+                    if (typeof newTemplates !== 'object' || newTemplates === null) {
+                        throw new Error('Invalid template format');
+                    }
+
+                    // Replace current templates
+                    Object.keys(templates).forEach(key => delete templates[key]);
+                    Object.assign(templates, newTemplates);
+
+                    // Update the template selector
+                    const templateSelect = document.getElementById('templateSelect');
+                    templateSelect.innerHTML = '';
+                    Object.entries(templates).forEach(([key, template]) => {
+                        const option = document.createElement('option');
+                        option.value = key;
+                        option.textContent = template.title || key;
+                        templateSelect.appendChild(option);
+                    });
+
+                    // Reset to first template
+                    if (Object.keys(templates).length > 0) {
+                        currentTemplate = Object.keys(templates)[0];
+                        templateSelect.value = currentTemplate;
+                        generateForm();
+                        updatePreview();
+                    }
+
+                    showImportStatus(`Successfully imported ${Object.keys(newTemplates).length} templates!`, 'success');
+                    
+                    setTimeout(() => {
+                        hideImportDialog();
+                    }, 2000);
+
+                } catch (error) {
+                    showImportStatus('Error reading template file: ' + error.message, 'error');
+                }
+            };
+
+            reader.readAsText(file);
+        }
+
+        function showImportStatus(message, type) {
+            const statusDiv = document.getElementById('importStatus');
+            statusDiv.style.display = 'block';
+            statusDiv.style.background = type === 'success' ? '#d4edda' : '#f8d7da';
+            statusDiv.style.color = type === 'success' ? '#155724' : '#721c24';
+            statusDiv.style.border = type === 'success' ? '1px solid #c3e6cb' : '1px solid #f5c6cb';
+            statusDiv.textContent = message;
+        }
+
+        // Close import dialog when clicking outside
+        document.addEventListener('click', function(event) {
+            const dialog = document.getElementById('importDialog');
+            if (dialog && event.target === dialog) {
+                hideImportDialog();
+            }
+        });
+
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
